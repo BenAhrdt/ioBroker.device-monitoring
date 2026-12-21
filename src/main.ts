@@ -1,6 +1,6 @@
 import * as utils from '@iobroker/adapter-core';
 import { DeviceManagement } from '@iobroker/dm-utils';
-import { parseExpression } from 'cron-parser';
+import { CronExpressionParser } from 'cron-parser';
 import * as schedule from 'node-schedule';
 import type { Job } from 'node-schedule';
 import {
@@ -499,6 +499,9 @@ const recommendedTranslations: Record<string, Record<RecommendedLanguage, string
 };
 
 const t = (en: string, de: string): ioBroker.Translated => ({ en, de, ...(recommendedTranslations[en] || {}) });
+// Device Manager validatorErrorText is rendered as a plain string. Unlike labels and
+// help texts, it must not receive an ioBroker.Translated object.
+const schemaValidationError = (english: string, _german: string): string => english;
 const COLORS: Record<WatchStatus, string> = {
 	invalid: '#6d4c41',
 	invalidValue: '#ef6c00',
@@ -1977,7 +1980,7 @@ function stateForm(
 			xs: 4,
 			disabled: `(${data(`${prefix}.mode`)} === 'percentage' || ${data(`${prefix}.mode`)} === 'absolute') && ${data(`${prefix}.negativeChangeEnabled`)} !== true`,
 			validator: `return (${data(`${prefix}.mode`)} !== 'percentage' && ${data(`${prefix}.mode`)} !== 'absolute') || ${data(`${prefix}.positiveChangeEnabled`)} === true || ${data(`${prefix}.negativeChangeEnabled`)} === true`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Select at least one change direction.',
 				'Bitte mindestens eine Änderungsrichtung auswählen.',
 			),
@@ -1992,7 +1995,10 @@ function stateForm(
 			label: t('Positive change (%)', 'Positive Änderung (%)'),
 			help: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
 			validator: `return ${data(`${prefix}.mode`)} !== 'percentage' || ${data(`${prefix}.positiveChangeEnabled`)} !== true || (() => { const value = String(${data(`${prefix}.positiveChangePercent`)} ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative percentage.',
+				'Einen nicht-negativen Prozentwert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: combineHidden(
@@ -2005,7 +2011,10 @@ function stateForm(
 			label: t('Positive change value', 'Wert der positiven Änderung'),
 			help: t('Enter a non-negative value.', 'Einen nicht-negativen Wert eingeben.'),
 			validator: `return ${data(`${prefix}.mode`)} !== 'absolute' || ${data(`${prefix}.positiveChangeEnabled`)} !== true || (() => { const value = String(${data(`${prefix}.positiveChangeValue`)} ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative value.', 'Bitte einen nicht-negativen Wert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative value.',
+				'Bitte einen nicht-negativen Wert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: combineHidden(
@@ -2020,7 +2029,7 @@ function stateForm(
 			xs: 4,
 			disabled: `(${data(`${prefix}.mode`)} === 'percentage' || ${data(`${prefix}.mode`)} === 'absolute') && ${data(`${prefix}.positiveChangeEnabled`)} !== true`,
 			validator: `return (${data(`${prefix}.mode`)} !== 'percentage' && ${data(`${prefix}.mode`)} !== 'absolute') || ${data(`${prefix}.positiveChangeEnabled`)} === true || ${data(`${prefix}.negativeChangeEnabled`)} === true`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Select at least one change direction.',
 				'Bitte mindestens eine Änderungsrichtung auswählen.',
 			),
@@ -2035,7 +2044,10 @@ function stateForm(
 			label: t('Negative change value', 'Wert der negativen Änderung'),
 			help: t('Enter a non-negative value.', 'Einen nicht-negativen Wert eingeben.'),
 			validator: `return ${data(`${prefix}.mode`)} !== 'absolute' || ${data(`${prefix}.negativeChangeEnabled`)} !== true || (() => { const value = String(${data(`${prefix}.negativeChangeValue`)} ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative value.', 'Bitte einen nicht-negativen Wert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative value.',
+				'Bitte einen nicht-negativen Wert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: combineHidden(
@@ -2048,7 +2060,10 @@ function stateForm(
 			label: t('Negative change (%)', 'Negative Änderung (%)'),
 			help: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
 			validator: `return ${data(`${prefix}.mode`)} !== 'percentage' || ${data(`${prefix}.negativeChangeEnabled`)} !== true || (() => { const value = String(${data(`${prefix}.negativeChangePercent`)} ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative percentage.',
+				'Einen nicht-negativen Prozentwert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: combineHidden(
@@ -2076,7 +2091,7 @@ function stateForm(
 				'Dezimalwerte sind möglich, zum Beispiel 9,5.',
 			),
 			validator: `return (() => { const value = String(${data(`${prefix}.min`)} ?? '').trim(); return !value || Number.isFinite(Number(value.replace(',', '.'))); })()`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Enter a valid number; use a point or comma for decimals.',
 				'Bitte eine gültige Zahl eingeben; Dezimalstellen können mit Punkt oder Komma eingegeben werden.',
 			),
@@ -2096,7 +2111,7 @@ function stateForm(
 				'Dezimalwerte sind möglich, zum Beispiel 9,5.',
 			),
 			validator: `return (() => { const value = String(${data(`${prefix}.max`)} ?? '').trim(); return !value || Number.isFinite(Number(value.replace(',', '.'))); })()`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Enter a valid number; use a point or comma for decimals.',
 				'Bitte eine gültige Zahl eingeben; Dezimalstellen können mit Punkt oder Komma eingegeben werden.',
 			),
@@ -2132,7 +2147,7 @@ function stateForm(
 							newLine: true,
 							xs: 12,
 							validator: nameValidator,
-							validatorErrorText: t(
+							validatorErrorText: schemaValidationError(
 								'Name is required and must be unique within the device',
 								'Der Name ist erforderlich und muss innerhalb des Geräts eindeutig sein',
 							),
@@ -2147,7 +2162,7 @@ function stateForm(
 				xs: 12,
 				customFilter: { type: 'state', common: { type: ['number', 'boolean'] } },
 				validator: sourceValidator,
-				validatorErrorText: t(
+				validatorErrorText: schemaValidationError(
 					'Please select an existing number or boolean ioBroker state',
 					'Bitte einen vorhandenen ioBroker-State vom Typ Zahl oder Boolean auswählen',
 				),
@@ -2328,7 +2343,7 @@ function bulkTypeLimitFields(
 			xs: 4,
 			disabled: `(data.${root}.mode === 'percentage' || data.${root}.mode === 'absolute') && data.${root}.negativeChangeEnabled !== true`,
 			validator: `return (data.${root}.mode !== 'percentage' && data.${root}.mode !== 'absolute') || data.${root}.positiveChangeEnabled === true || data.${root}.negativeChangeEnabled === true`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Select at least one change direction.',
 				'Bitte mindestens eine Änderungsrichtung auswählen.',
 			),
@@ -2341,7 +2356,10 @@ function bulkTypeLimitFields(
 			label: t('Positive change (%)', 'Positive Änderung (%)'),
 			help: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
 			validator: `return data.${root}.mode !== 'percentage' || data.${root}.positiveChangeEnabled !== true || (() => { const value = String(data.${root}.positiveChangePercent ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative percentage.',
+				'Einen nicht-negativen Prozentwert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: `!(${visible}) || data.${root}.enabled !== true || data.${root}.mode !== 'percentage' || data.${root}.positiveChangeEnabled !== true`,
@@ -2352,7 +2370,10 @@ function bulkTypeLimitFields(
 			label: t('Positive change value', 'Wert der positiven Änderung'),
 			help: t('Enter a non-negative value.', 'Einen nicht-negativen Wert eingeben.'),
 			validator: `return data.${root}.mode !== 'absolute' || data.${root}.positiveChangeEnabled !== true || (() => { const value = String(data.${root}.positiveChangeValue ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative value.', 'Bitte einen nicht-negativen Wert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative value.',
+				'Bitte einen nicht-negativen Wert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: `!(${visible}) || data.${root}.enabled !== true || data.${root}.mode !== 'absolute' || data.${root}.positiveChangeEnabled !== true`,
@@ -2365,7 +2386,7 @@ function bulkTypeLimitFields(
 			xs: 4,
 			disabled: `(data.${root}.mode === 'percentage' || data.${root}.mode === 'absolute') && data.${root}.positiveChangeEnabled !== true`,
 			validator: `return (data.${root}.mode !== 'percentage' && data.${root}.mode !== 'absolute') || data.${root}.positiveChangeEnabled === true || data.${root}.negativeChangeEnabled === true`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Select at least one change direction.',
 				'Bitte mindestens eine Änderungsrichtung auswählen.',
 			),
@@ -2378,7 +2399,10 @@ function bulkTypeLimitFields(
 			label: t('Negative change value', 'Wert der negativen Änderung'),
 			help: t('Enter a non-negative value.', 'Einen nicht-negativen Wert eingeben.'),
 			validator: `return data.${root}.mode !== 'absolute' || data.${root}.negativeChangeEnabled !== true || (() => { const value = String(data.${root}.negativeChangeValue ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative value.', 'Bitte einen nicht-negativen Wert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative value.',
+				'Bitte einen nicht-negativen Wert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: `!(${visible}) || data.${root}.enabled !== true || data.${root}.mode !== 'absolute' || data.${root}.negativeChangeEnabled !== true`,
@@ -2389,7 +2413,10 @@ function bulkTypeLimitFields(
 			label: t('Negative change (%)', 'Negative Änderung (%)'),
 			help: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
 			validator: `return data.${root}.mode !== 'percentage' || data.${root}.negativeChangeEnabled !== true || (() => { const value = String(data.${root}.negativeChangePercent ?? '').trim(); const parsed = Number(value.replace(',', '.')); return value !== '' && Number.isFinite(parsed) && parsed >= 0; })()`,
-			validatorErrorText: t('Enter a non-negative percentage.', 'Einen nicht-negativen Prozentwert eingeben.'),
+			validatorErrorText: schemaValidationError(
+				'Enter a non-negative percentage.',
+				'Einen nicht-negativen Prozentwert eingeben.',
+			),
 			validatorNoSaveOnError: true,
 			xs: 8,
 			hidden: `!(${visible}) || data.${root}.enabled !== true || data.${root}.mode !== 'percentage' || data.${root}.negativeChangeEnabled !== true`,
@@ -2403,7 +2430,7 @@ function bulkTypeLimitFields(
 				'Dezimalwerte sind möglich, zum Beispiel 9,5.',
 			),
 			validator: `return (() => { const value = String(data.${root}.min ?? '').trim(); return !value || Number.isFinite(Number(value.replace(',', '.'))); })()`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Enter a valid number; use a point or comma for decimals.',
 				'Bitte eine gültige Zahl eingeben; Dezimalstellen können mit Punkt oder Komma eingegeben werden.',
 			),
@@ -2421,7 +2448,7 @@ function bulkTypeLimitFields(
 				'Dezimalwerte sind möglich, zum Beispiel 9,5.',
 			),
 			validator: `return (() => { const value = String(data.${root}.max ?? '').trim(); return !value || Number.isFinite(Number(value.replace(',', '.'))); })()`,
-			validatorErrorText: t(
+			validatorErrorText: schemaValidationError(
 				'Enter a valid number; use a point or comma for decimals.',
 				'Bitte eine gültige Zahl eingeben; Dezimalstellen können mit Punkt oder Komma eingegeben werden.',
 			),
@@ -4265,7 +4292,7 @@ class DeviceMonitoring extends utils.Adapter {
 		const now = Date.now();
 		for (const period of periods) {
 			try {
-				const previousInvocation = parseExpression(period.cron, { currentDate: new Date(now + 1) })
+				const previousInvocation = CronExpressionParser.parse(period.cron, { currentDate: new Date(now + 1) })
 					.prev()
 					.toDate()
 					.getTime();

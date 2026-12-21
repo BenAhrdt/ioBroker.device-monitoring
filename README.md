@@ -142,6 +142,8 @@ Invalid sources and invalid values use the global `invalidResponseTimeSeconds` s
 -->
 ### **WORK IN PROGRESS**
 * (BenAhrdt) Use the adapter-managed timeout while waiting for pending operations during shutdown.
+* (BenAhrdt) Keep Device Manager validation error texts as plain strings so the add-state form renders correctly.
+* (BenAhrdt) Update runtime dependencies to current compatible releases, including `cron-parser` 5.x.
 
 ### 0.0.48 (2026-11-01)
 * (BenAhrdt) Keep the adapter configuration unchanged when it is only opened and render notification previews instead of their JavaScript expressions.
