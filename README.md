@@ -140,7 +140,7 @@ Invalid sources and invalid values use the global `invalidResponseTimeSeconds` s
 <!--
 	Placeholder for the next version (at the beginning of the line):	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.0.49 (2026-12-21)
 * (BenAhrdt) Use the adapter-managed timeout while waiting for pending operations during shutdown.
 * (BenAhrdt) Keep Device Manager validation error texts as plain strings so the add-state form renders correctly.
 * (BenAhrdt) Update runtime dependencies to current compatible releases, including `cron-parser` 5.x.
@@ -158,9 +158,6 @@ Invalid sources and invalid values use the global `invalidResponseTimeSeconds` s
 
 ### 0.0.45 (2026-10-14)
 * (BenAhrdt) Rebuild card details on startup, ignore rapid source duplicates, and display sub-second intervals as `<1s`.
-
-### 0.0.44 (2026-10-14)
-* (BenAhrdt) Rebuild device-card details during the initial refresh even when the current source event is an already processed acknowledgement duplicate.
 
 [Older changelog entries](CHANGELOG_OLD.md)
 

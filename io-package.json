@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "device-monitoring",
-    "version": "0.0.48",
+    "version": "0.0.49",
     "news": {
+      "0.0.49": {
+        "en": "Use the adapter-managed timeout while waiting for pending operations during shutdown.\nKeep Device Manager validation error texts as plain strings so the add-state form renders correctly.\nUpdate runtime dependencies to current compatible releases, including `cron-parser` 5.x.",
+        "de": "Verwenden Sie das adaptergesteuerte Timeout beim Shutdown.\nGeben Sie im Device Manager Klartext an, damit das Add-State-Formular korrekt gerendert wird.\nAktualisieren Sie Laufzeitabhängigkeiten auf aktuelle Versionen, z. B. `Cron-Parser` 5.x.",
+        "ru": "Используйте тайм-аут, управляемый адаптером, в ожидании ожидающих выполнения операций во время выключения.\nСохраняйте тексты ошибок проверки Device Manager в виде простых строк, чтобы форма добавления состояний отображалась правильно.\nОбновите зависимости времени выполнения до текущих совместимых версий, включая `cron-parser` 5.x.",
+        "pt": "Use o tempo limite gerenciado pelo adaptador enquanto aguarda o desligamento.\nUse textos de erro de validação do Device Manager para renderizar corretamente o Add-State.\nAtualize as dependências do runtime para versões atuais, incluindo o `cron-parser` 5.x.",
+        "nl": "Gebruik de door de adapter beheerde time-out terwijl u wacht op lopende bewerkingen tijdens de shutdown.\nBewaar de validatiefoutteksten van Device Manager als eenvoudige tekenreeksen, zodat het formulier met de add-state correct wordt weergegeven.\nRuntime-afhankelijkheden bijwerken naar huidige compatibele versies, waaronder `cron-parser` 5.x.",
+        "fr": "Utilisez le délai géré par l'adaptateur en attendant les opérations en cours lors de l'arrêt.\nConservez les textes d'erreur de validation de Device Manager sous forme de chaînes pour un rendu correct.\nMettez à jour les dépendances d'exécution vers les versions compatibles, y compris « cron-parser » 5.x.",
+        "it": "Usa il timeout gestito dall'adattatore in attesa di operazioni in sospeso.\nMantieni i testi di errore di convalida di Device Manager come semplici stringhe.\nAggiorna le dipendenze di runtime alle versioni compatibili, incluso `cron-parser` 5.x.",
+        "es": "Utilice el tiempo de espera gestionado por el adaptador mientras espera a que se apague.\nMantenga los textos de los errores de validación de Device Manager como cadenas simples para que el formulario de añadir estados\nActualice las dependencias del tiempo de ejecución a las versiones compatibles, incluida `cron-parser` 5.x.",
+        "pl": "Użyj limitu czasu zarządzanego przez adapter podczas oczekiwania na oczekujące operacje podczas zamykania.\nZachowaj teksty błędów sprawdzania poprawności Menedżera urządzeń jako zwykłe ciągi, aby formularz w stanie dodatkowym był poprawnie renderowany.\nZaktualizuj zależności środowiska wykonawczego do bieżących kompatybilnych wersji, w tym `cron-parser` 5.x.",
+        "uk": "Використовуйте тайм-аут, керований адаптером, очікуючи очікуваних операцій під час вимкнення.\nЗберігайте тексти помилок перевірки диспетчера пристроїв як звичайні рядки, щоб форма надбудованого стану відображалася правильно.\nОновлення залежностей під час виконання до поточних сумісних випусків, включаючи `cron-parser` 5.x.",
+        "zh-cn": "在关机期间等待待处理操作时使用适配器管理的超时时间。\n将设备管理器验证错误文本保留为纯字符串，以便添加状态表单正确呈现。\n将运行时依赖项更新到当前的兼容版本，包括 `cron-parser` 5.x。"
+      },
       "0.0.48": {
         "en": "Keep the adapter configuration unchanged when it is only opened and render notification previews instead of their JavaScript expressions.",
         "de": "Lassen Sie die Adapterkonfiguration unverändert, wenn sie nur geöffnet ist, und geben Sie keine JavaScript-Befehle.",
@@ -80,19 +93,6 @@
         "pl": "Przywróć trwałe szczegóły karty urządzenia po ponownym uruchomieniu adaptera, gdy niezmienione zdarzenia źródłowe zostaną pominięte jako duplikaty potwierdzenia.",
         "uk": "Відновлення збережених відомостей картки пристрою після перезапуску адаптера, якщо незмінені вихідні події пропущені як дублікати підтвердження.",
         "zh-cn": "当未更改的源事件作为确认重复项跳过时，适配器重新启动后，还原保留的设备卡详细信息。"
-      },
-      "0.0.42": {
-        "en": "Also suppress same-value acknowledgement events within one second when the preceding source event is only available in persisted monitoring data.",
-        "de": "Unterdrückt auch Quittereignisse mit gleichem Wert innerhalb einer Sekunde, wenn das Quellereignis nur in Dauerdaten verfügbar ist.",
-        "ru": "Также подавляйте события подтверждения одинаковых значений в течение одной секунды, если предыдущее исходное событие доступно только в постоянных данных мониторинга.",
-        "pt": "Suprima também os eventos de confirmação de mesmo valor em um segundo quando o evento de origem anterior só está disponível em dados persistentes.",
-        "nl": "Onderdruk ook bevestigingsgebeurtenissen van dezelfde waarde binnen één seconde wanneer de voorgaande brongebeurtenis alleen beschikbaar is in permanente bewakingsgegevens.",
-        "fr": "Supprimez également les accusés de réception de même valeur en une seconde lorsque l'événement source précédent n'est disponible que dans les données de suivi.",
-        "it": "Inoltre, sopprime gli eventi di conferma dello stesso valore entro un secondo se il precedente è disponibile solo nei dati persistenti.",
-        "es": "También suprima los eventos de acuse de recibo del mismo valor en un segundo cuando el anterior solo esté disponible en los datos de monitoreo persistentes.",
-        "pl": "Usuń również zdarzenia potwierdzające tę samą wartość w ciągu jednej sekundy, gdy poprzednie zdarzenie źródłowe jest dostępne tylko w trwałych danych monitorowania.",
-        "uk": "Також придушуйте події підтвердження того ж значення протягом однієї секунди, коли попередня подія джерела доступна лише у збережених даних моніторингу.",
-        "zh-cn": "当前面的源事件仅在持久监控数据中可用时，还可以在一秒钟内抑制相同值的确认事件。"
       }
     },
     "titleLang": {

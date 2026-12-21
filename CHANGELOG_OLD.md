@@ -1,4 +1,7 @@
 # Older changelog entries
+## 0.0.44 (2026-10-14)
+* (BenAhrdt) Rebuild device-card details during the initial refresh even when the current source event is an already processed acknowledgement duplicate.
+
 ## 0.0.43 (2026-10-14)
 * (BenAhrdt) Restore persisted device-card details after adapter restarts when unchanged source events are skipped as acknowledgement duplicates.
 
